@@ -1,0 +1,5 @@
+# Local Codex helper file
+/.codex
+
+# Service runtime data and mounted volumes
+/data/

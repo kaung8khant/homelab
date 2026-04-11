@@ -1,0 +1,24 @@
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:latest
+    container_name: wg-easy
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      WG_HOST: ${WG_HOST}
+      PASSWORD_HASH: ${WG_PASSWORD_HASH}
+      WG_PORT: ${WG_PORT}
+      WG_DEFAULT_ADDRESS: ${WG_DEFAULT_ADDRESS}
+      WG_DEFAULT_DNS: ${WG_DEFAULT_DNS}
+      WG_ALLOWED_IPS: ${WG_ALLOWED_IPS}
+      WG_PERSISTENT_KEEPALIVE: ${WG_PERSISTENT_KEEPALIVE}
+    volumes:
+      - ./data/wg-easy:/etc/wireguard
+      - /lib/modules:/lib/modules
+    ports:
+      - "${WG_PORT}:51820/udp"
+      - "${WG_UI_PORT}:51821/tcp"
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1

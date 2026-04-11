@@ -1,0 +1,34 @@
+services:
+  nc-db:
+    image: mariadb:lts
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --log-bin=ROW
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${NC_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${NC_MYSQL_DATABASE}
+      MYSQL_USER: ${NC_MYSQL_USER}
+      MYSQL_PASSWORD: ${NC_MYSQL_PASSWORD}
+
+  nc-redis:
+    image: redis:alpine
+    restart: always
+
+  nextcloud:
+    image: nextcloud:apache
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - nc-db
+      - nc-redis
+    volumes:
+      - ./data/nextcloud/html:/var/www/html
+      - ./data/nextcloud/data:/var/www/html/data
+    environment:
+      MYSQL_HOST: nc-db
+      MYSQL_DATABASE: ${NC_MYSQL_DATABASE}
+      MYSQL_USER: ${NC_MYSQL_USER}
+      MYSQL_PASSWORD: ${NC_MYSQL_PASSWORD}
+      REDIS_HOST: nc-redis
